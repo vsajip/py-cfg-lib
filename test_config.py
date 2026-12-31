@@ -1475,6 +1475,10 @@ class ConfigTestCase(BaseTestCase):
         config = Config(None)
         cases = (
             ('2019-03-30', datetime.date(2019, 3, 30)),
+            ('2019-03-30 11:11:11.12',
+             datetime.datetime(2019, 3, 30, 11, 11, 11, 120000)),
+            ('2019-03-30T11:11:11.000249',
+             datetime.datetime(2019, 3, 30, 11, 11, 11, 249)),
             ('2019-03-30 11:11:11.123456',
              datetime.datetime(2019, 3, 30, 11, 11, 11, 123456)),
             ('2019-03-30T11:11:11.123456',
@@ -1488,6 +1492,17 @@ class ConfigTestCase(BaseTestCase):
         )
         for s, v in cases:
             self.assertEqual(config.convert_string(s), v)
+
+    @unittest.skipUnless(sys.version_info[:2] >= (3, 7),
+                         'Sub-minute UTC offsets require Python 3.7')
+    def test_fractional_utc_offsets(self):
+        config = Config(None)
+        offset = datetime.timedelta(hours=5, minutes=30, seconds=1,
+                                    microseconds=251)
+        for sign, factor in (('+', 1), ('-', -1)):
+            s = '2019-03-30T11:11:11%s05:30:01.000251' % sign
+            value = config.convert_string(s)
+            self.assertEqual(value.utcoffset(), factor * offset)
 
     def test_bad_conversions(self):
         config = Config(None)

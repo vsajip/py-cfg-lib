@@ -2,6 +2,12 @@
 
 All notable changes for the new implementation should be documented in this file.
 
+## Unreleased
+
+### Fixed
+* Preserve microseconds when converting fractional seconds in ISO date/time
+  strings and UTC offsets.
+
 ## 0.5.1 - 2021-09-11
 
 ### Added

@@ -631,6 +631,12 @@ def _resolve_colon_object(s):
     return result
 
 
+def _parse_microseconds(fraction):
+    # The pattern matches a dot and one to six digits. Going through a float
+    # can turn .000249 into 248 microseconds when the result is truncated.
+    return int(fraction[1:].ljust(6, '0'))
+
+
 def _default_convert_string(s, config):
     result = s
     m = _ISO_DATETIME_PATTERN.match(s)
@@ -642,7 +648,7 @@ def _default_convert_string(s, config):
             s = '%s %s' % (m.string[:10], gd['time'])
             result = datetime.datetime.strptime(s, '%Y-%m-%d %H:%M:%S')
             if gd['ms']:
-                ms = int(float(gd['ms']) * 1e6)
+                ms = _parse_microseconds(gd['ms'])
                 result = result.replace(microsecond=ms)
             if gd['oh']:
                 oh = int(gd['oh'], 10)
@@ -652,7 +658,7 @@ def _default_convert_string(s, config):
                     if gd['os']:
                         osec = int(gd['os'], 10)
                     if gd['oms']:
-                        oms = int(float(gd['oms']) * 1e6)
+                        oms = _parse_microseconds(gd['oms'])
                 td = datetime.timedelta(
                     hours=oh, minutes=om, seconds=osec, microseconds=oms
                 )
